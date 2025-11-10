@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xbox Dashboard - Forms</title>
+    <style>
+        /* --- Reset y Configuración Global --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Segoe, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            /* Fondo radial oscuro para dar profundidad, como el dash de Xbox */
+            background: radial-gradient(circle, #2a2a2a 0%, #101010 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* --- Contenedor Principal (Estilo Fluent / Mica) --- */
+        .main-container {
+            width: 100%;
+            max-width: 900px;
+            /* Efecto de vidrio esmerilado (Fluent Design) */
+            background: rgba(40, 40, 40, 0.75);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+            /* Desenfoque del fondo (si el navegador lo soporta) */
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            overflow: hidden; /* Para que los bordes redondeados se apliquen a los hijos */
+        }
+
+        /* --- Navegación por Pestañas (Estilo Dashboard) --- */
+        .tab-navigation {
+            display: flex;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-button {
+            font-family: "Segoe UI", Segoe, sans-serif;
+            background: none;
+            border: none;
+            color: #aaaaaa; /* Color de pestaña inactiva */
+            padding: 18px 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            border-bottom: 4px solid transparent;
+            position: relative;
+            top: 1px; /* Alineación con el borde */
+        }
+
+        .tab-button:hover {
+            color: #ffffff;
+        }
+        
+        /* Pestaña activa: color verde lima y borde inferior */
+        .tab-button.active {
+            color: #9bf00b;
+            border-bottom-color: #9bf00b;
+        }
+
+        /* --- Contenedor de Contenido de Pestañas --- */
+        .tab-content {
+            padding: 30px;
+        }
+
+        /* Oculta todos los formularios por defecto */
+        .tab-content > form {
+            display: none;
+        }
+        
+        /* Muestra solo el formulario activo */
+        .tab-content > form.active {
+            display: grid; /* El de registro usa grid */
+        }
+
+        /* --- Estilos Comunes de Formularios --- */
+        h2 {
+            color: #9bf00b; /* Verde lima */
+            font-weight: 600;
+            margin-bottom: 24px;
+            grid-column: 1 / -1; /* Ocupa todo el ancho en el grid */
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px; /* Espacio para el form de login */
+        }
+
+        .form-group.span-2 {
+            grid-column: 1 / -1;
+        }
+
+        .nested-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            font-size: 0.9em;
+            color: #aaaaaa;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"],
+        input[type="url"],
+        input[type="number"],
+        input[type="date"],
+        input[type="time"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: #1f1f1f; /* Fondo de input más oscuro */
+            border: 2px solid #555;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 1em;
+            transition: all 0.2s ease;
+        }
+
+        /* --- ¡EL EFECTO DE FOCO MEJORADO! --- */
+        input:focus,
+        select:focus,
+        textarea:focus,
+        .btn:focus {
+            outline-offset: 2px;
+            outline: 3px solid #9bf00b; /* Outline verde lima, como el mando */
+            border-color: #9bf00b;
+            box-shadow: 0 0 15px rgba(155, 240, 11, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* --- Radios y Checkboxes --- */
+        input[type="radio"],
+        input[type="checkbox"] {
+            accent-color: #107C10;
+            width: 16px;
+            height: 16px;
+        }
+
+        .radio-group,
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: #1f1f1f;
+            padding: 12px;
+            border-radius: 4px;
+            border: 2px solid #555;
+        }
+
+        .radio-group div,
+        .checkbox-group div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .radio-group label,
+        .checkbox-group label {
+            color: #fff;
+            font-weight: 400;
+        }
+
+        /* --- Botones --- */
+        .form-buttons {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #444;
+            padding-top: 20px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: #107C10;
+            color: #ffffff;
+            border-color: #107C10;
+        }
+        
+        .btn-primary:hover {
+            background-color: #139613;
+            border-color: #9bf00b;
+            box-shadow: 0 0 15px rgba(16, 124, 16, 0.7);
+        }
+
+        .btn-secondary {
+            background-color: #444;
+            color: #ffffff;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        
+        /* --- Estilos específicos para el Form de Login --- */
+        #login-form {
+            display: none; /* Inicia oculto */
+            flex-direction: column; /* Lo cambiamos a flex para un layout simple */
+            gap: 16px;
+        }
+
+        /* El form de login activo se vuelve flex */
+        #login-form.active {
+            display: flex;
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+        }
+        
+        .login-options a {
+            color: #9bf00b;
+            text-decoration: none;
+        }
+        
+        .login-options a:hover {
+            text-decoration: underline;
+        }
+
+        /* --- Responsividad --- */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 20px 0;
+                padding: 0;
+            }
+            .tab-navigation {
+                font-size: 0.9em;
+            }
+            .tab-button {
+                padding: 15px 10px;
+                flex-grow: 1; /* Ocupan todo el ancho */
+                text-align: center;
+            }
+            .tab-content {
+                padding: 20px;
+            }
+            #register-form.active,
+            .nested-grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        
+        <nav class="tab-navigation">
+            <button class="tab-button active" data-tab="login-form">Iniciar Sesión</button>
+            <button class="tab-button" data-tab="register-form">Registrar Producto</button>
+        </nav>
+
+        <div class="tab-content">
+
+            <form id="login-form" class="active">
+                <h2>Bienvenido de nuevo</h2>
+
+                <div class="form-group">
+                    <label for="login-email">Email o Gamertag</label>
+                    <input type="email" id="login-email" placeholder="ejemplo@xbox.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" required>
+                </div>
+
+                <div class="login-options">
+                    <div class="checkbox-group" style="background:none; border:none; padding:0;">
+                        <div>
+                            <input type="checkbox" id="remember-me">
+                            <label for="remember-me">Recordarme</label>
+                        </div>
+                    </div>
+                    <a href="#">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top: 10px;">Iniciar Sesión</button>
+            </form>
+
+
+            <form id="register-form">
+                <h2>Registrar nuevo producto</h2>
+                
+                <div class="form-group">
+                    <label for="product-name">Nombre del producto</label>
+                    <input type="text" id="product-name" placeholder="Introduce el nombre del producto">
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-sku">SKU del producto</label>
+                    <input type="text" id="product-sku" placeholder="Introduce el SKU del producto">
+                </div>
+
+                <div class="form-group span-2">
+                    <label for="product-description">Descripción del producto</label>
+                    <textarea id="product-description" placeholder="Introduce la descripción del producto"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Categoría del Producto</label>
+                    <div class="radio-group">
+                        <div>
+                            <input type="radio" id="cat-electronica" name="categoria" value="electronica" checked>
+                            <label for="cat-electronica">Electrónica</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="cat-ropa" name="categoria" value="ropa">
+                            <label for="cat-ropa">Ropa</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="cat-hogar" name="categoria" value="hogar">
+                            <label for="cat-hogar">Hogar y Jardín</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-manufacturer">Fabricante / Proveedor</label>
+                    <select id="product-manufacturer">
+                        <option value="a">Fabricante A</option>
+                        <option value="b">Fabricante B</option>
+                        <option value="c">Fabricante C</option>
+                    </select>
+                    
+                    <label style="margin-top: 20px;">Opciones</label>
+                    <div class="checkbox-group">
+                        <div>
+                            <input type="checkbox" id="opt-destacado" name="opciones" value="destacado">
+                            <label for="opt-destacado">Producto destacado</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="opt-envio" name="opciones" value="envio">
+                            <label for="opt-envio">Disponible para envío</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group span-2">
+                    <div class="nested-grid-3">
+                        <div class="form-group">
+                             <label for="release-date">Fecha de lanzamiento</label>
+                             <input type="date" id="release-date">
+                        </div>
+                        <div class="form-group">
+                             <label for="offer-time">Hora de oferta especial</label>
+                             <input type="time" id="offer-time">
+                        </div>
+                        <div class="form-group">
+                             <label for="main-color">Color principal</label>
+                             <input type="color" id="main-color" value="#333333" style="padding: 5px; height: 50px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="stock-quantity">Cantidad en stock</label>
+                    <input type="number" id="stock-quantity" placeholder="0" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-quality">Calidad del producto</label>
+                    <input type="range" id="product-quality" min="0" max="100" value="50" style="margin-top: 10px;">
+                </div>
+                
+                <div class="form-group span-2">
+                    <div class="nested-grid-3">
+                        <div class="form-group">
+                            <label for="product-url">URL del producto</label>
+                            <input type="url" id="product-url" placeholder="https://ejemplo.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="support-email">Email de soporte</label>
+                            <input type="email" id="support-email" placeholder="soporte@ejemplo.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-phone">Teléfono de contacto</label>
+                            <input type="tel" id="contact-phone" placeholder="123-456-7890">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-tags">Buscar etiquetas</label>
+                    <input type="text" id="product-tags" placeholder="Buscar...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-images">Imágenes del producto</label>
+                    <input type="file" id="product-images" multiple>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="reset" class="btn btn-secondary">Limpiar formulario</button>
+                    <button type="submit" class="btn btn-primary">Registrar Producto</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabForms = document.querySelectorAll('.tab-content > form');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Obtiene el ID del formulario a mostrar desde el atributo data-tab
+                    const targetFormId = button.getAttribute('data-tab');
+                    
+                    // Quita la clase 'active' de todos los botones y formularios
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabForms.forEach(form => form.classList.remove('active'));
+                    
+                    // Añade la clase 'active' al botón clickeado y al formulario correspondiente
+                    button.classList.add('active');
+                    document.getElementById(targetFormId).classList.add('active');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
